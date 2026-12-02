@@ -15,7 +15,7 @@ use Illuminate\Support\Arr;
  *
  * @internal
  */
-final class Pagination
+final class PaginationFormatter
 {
     /**
      * Cursor paginators exist from Laravel 8.41, so they are named by string and called dynamically.
@@ -38,7 +38,7 @@ final class Pagination
     /**
      * @return array{items: mixed, meta: array<string, mixed>}|null null when the value is not a paginator
      */
-    public function resolve(object $paginator): ?array
+    public function format(object $paginator): ?array
     {
         if ($paginator instanceof LengthAwarePaginator) {
             $page = $this->name($paginator, 'getPageName', 'page');

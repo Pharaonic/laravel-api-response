@@ -9,7 +9,8 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Pharaonic\Laravel\ApiResponse\Support\RequestId;
+use Pharaonic\Laravel\ApiResponse\Support\RequestIdExtractor;
+use Pharaonic\Laravel\ApiResponse\Support\RequestIdLogProcessor;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,14 +32,14 @@ final class AssignRequestId
 
         $id = $this->config->get('pharaonic.api-response.request_id.trust_incoming', false) === true
             && is_string($incoming)
-            && RequestId::valid($incoming)
+            && $this->acceptable($incoming)
                 ? $incoming
                 : Str::uuid()->toString();
 
-        $request->attributes->set(RequestId::ATTRIBUTE, $id);
+        $request->attributes->set(RequestIdExtractor::ATTRIBUTE, $id);
 
         if ($this->config->get('pharaonic.api-response.request_id.logging', true)) {
-            RequestId::log($this->container);
+            RequestIdLogProcessor::register($this->container);
         }
 
         $response = $next($request);
@@ -48,5 +49,13 @@ final class AssignRequestId
         }
 
         return $response;
+    }
+
+    /**
+     * An incoming ID is accepted only as 1 to 128 letters, digits, '.', '_', ':' or '-'.
+     */
+    private function acceptable(string $id): bool
+    {
+        return (bool) preg_match('/^[A-Za-z0-9._:\-]{1,128}$/', $id);
     }
 }
