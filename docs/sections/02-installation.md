@@ -21,6 +21,14 @@ Publishing is optional; the defaults work as they are. Publish the file to `conf
 php artisan vendor:publish --tag=api-response-config
 ```
 
+### Publish Translations
+
+The exception renderer's messages ship in English and Arabic. Publish them to `resources/lang/vendor/api-response` only when you want to change them:
+
+```bash title="Terminal" no-line-numbers
+php artisan vendor:publish --tag=api-response-translations
+```
+
 ### Optional: Exception Rendering and Request IDs
 
 Two pieces are off until you register them in your application: the [exception renderer](#exceptions) in `app/Exceptions/Handler.php`, and the [`AssignRequestId` middleware](#request-ids) in `app/Http/Kernel.php`.

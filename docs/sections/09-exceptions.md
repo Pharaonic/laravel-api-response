@@ -54,7 +54,13 @@ A 500 sends only "Server Error.": no exception class, message, file, trace or SQ
 
 ### Translating the Messages
 
-The package's own messages (Server Error., Not Found., Unauthenticated., This action is unauthorized., CSRF token mismatch., and the status texts) go through Laravel's translator, so a line in your JSON translation file replaces them:
+The package's own messages (Server Error., Not Found., Unauthenticated., This action is unauthorized., CSRF token mismatch., and the status texts) follow the application locale. The package ships English and Arabic under the `api-response` namespace, and each message is looked up in this order:
+
+1. your JSON translation of the English text, as Laravel translates its own error pages;
+2. the package line in `api-response::messages`, including your published overrides;
+3. the English text.
+
+So a line in your JSON translation file replaces a message in any locale:
 
 ```json title="resources/lang/fr.json"
 {
@@ -62,5 +68,24 @@ The package's own messages (Server Error., Not Found., Unauthenticated., This ac
     "Not Found.": "Introuvable."
 }
 ```
+
+To change the package's own lines, publish them and edit `resources/lang/vendor/api-response/{locale}/messages.php`:
+
+```bash title="Terminal" no-line-numbers
+php artisan vendor:publish --tag=api-response-translations
+```
+
+```php title="resources/lang/vendor/api-response/ar/messages.php"
+<?php
+
+return [
+    'server_error' => 'حدث خطأ، حاول مرة أخرى.',
+    'status' => [
+        503 => 'الخدمة متوقفة للصيانة',
+    ],
+];
+```
+
+The keys are `server_error`, `not_found`, `unauthenticated`, `forbidden`, `page_expired`, and `status.{code}` for HTTP exceptions without a message. In English, those status texts stay Symfony's (`Service Unavailable`).
 
 Messages that come from an exception are sent as they are, so translate them where you throw: `abort(409, __('orders.exists'))`.
