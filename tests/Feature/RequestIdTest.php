@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Monolog\Handler\TestHandler;
 use Pharaonic\Laravel\ApiResponse\Http\Middleware\AssignRequestId;
 use Pharaonic\Laravel\ApiResponse\Response;
-use Pharaonic\Laravel\ApiResponse\Support\RequestId;
+use Pharaonic\Laravel\ApiResponse\Support\RequestIdLogProcessor;
 use Pharaonic\Laravel\ApiResponse\Tests\Fixtures\ApiExceptionHandler;
 use Pharaonic\Laravel\ApiResponse\Tests\TestCase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -127,7 +127,7 @@ final class RequestIdTest extends TestCase
         $this->assertSame($first, $records[0]['extra']['request_id']);
         $this->assertSame($second, $records[1]['extra']['request_id']);
 
-        $processors = array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestId);
+        $processors = array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestIdLogProcessor);
         $this->assertCount(1, $processors);
     }
 
@@ -139,6 +139,6 @@ final class RequestIdTest extends TestCase
 
         $this->get('api/plain');
 
-        $this->assertSame([], array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestId));
+        $this->assertSame([], array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestIdLogProcessor));
     }
 }

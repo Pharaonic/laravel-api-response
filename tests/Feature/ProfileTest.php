@@ -7,7 +7,7 @@ namespace Pharaonic\Laravel\ApiResponse\Tests\Feature;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
 use Pharaonic\Laravel\ApiResponse\Response;
-use Pharaonic\Laravel\ApiResponse\Support\RequestId;
+use Pharaonic\Laravel\ApiResponse\Support\RequestIdExtractor;
 use Pharaonic\Laravel\ApiResponse\Tests\Fixtures\ConfiguredProfile;
 use Pharaonic\Laravel\ApiResponse\Tests\Fixtures\FakeSeo;
 use Pharaonic\Laravel\ApiResponse\Tests\Fixtures\MobileProfile;
@@ -51,7 +51,7 @@ final class ProfileTest extends TestCase
     public function test_a_profile_decides_whether_the_body_carries_the_request_id(): void
     {
         $request = Request::create('/api/posts');
-        $request->attributes->set(RequestId::ATTRIBUTE, 'abc');
+        $request->attributes->set(RequestIdExtractor::ATTRIBUTE, 'abc');
 
         $this->assertSame('abc', $this->body(Response::success()->toResponse($request))['request_id']);
         $this->assertArrayNotHasKey('request_id', $this->body(Response::success()->profile('mobile')->toResponse($request)));

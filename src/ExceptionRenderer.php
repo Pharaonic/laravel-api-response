@@ -43,7 +43,7 @@ final class ExceptionRenderer
                 return null;
             }
 
-            $error = Response::error($this->translate('Server Error.'), 500);
+            $error = Response::error($this->translate('server_error', 'Server Error.'), 500);
         }
 
         $response = $error->toResponse($request);
@@ -85,11 +85,11 @@ final class ExceptionRenderer
         }
 
         if ($exception instanceof AuthenticationException) {
-            return Response::error($exception->getMessage() ?: $this->translate('Unauthenticated.'), 401);
+            return Response::error($exception->getMessage() ?: $this->translate('unauthenticated', 'Unauthenticated.'), 401);
         }
 
         if ($exception instanceof AuthorizationException) {
-            return Response::error($exception->getMessage() ?: $this->translate('This action is unauthorized.'), 403);
+            return Response::error($exception->getMessage() ?: $this->translate('forbidden', 'This action is unauthorized.'), 403);
         }
 
         // From Laravel 8 the handler passes these as the HTTP exception it made of them.
@@ -97,11 +97,11 @@ final class ExceptionRenderer
 
         // Laravel's message names the model class and the keys, so it is never sent.
         if ($cause instanceof ModelNotFoundException) {
-            return Response::error($this->translate('Not Found.'), 404);
+            return Response::error($this->translate('not_found', 'Not Found.'), 404);
         }
 
         if ($cause instanceof TokenMismatchException) {
-            return Response::error($this->translate('CSRF token mismatch.'), 419);
+            return Response::error($this->translate('page_expired', 'CSRF token mismatch.'), 419);
         }
 
         if ($exception instanceof HttpExceptionInterface) {
@@ -113,21 +113,35 @@ final class ExceptionRenderer
 
             $text = SymfonyResponse::$statusTexts[$status] ?? null;
 
-            return Response::error($exception->getMessage() ?: $this->translate(is_string($text) ? $text : 'Error'), $status);
+            return Response::error($exception->getMessage() ?: $this->translate("status.{$status}", is_string($text) ? $text : 'Error'), $status);
         }
 
         return null;
     }
 
     /**
-     * The application's JSON translation of a package message, as Laravel translates its own error pages.
+     * A package message: the application's JSON translation of its English
+     * text first, as Laravel translates its own error pages, then the
+     * package's api-response::messages line, then the English text.
      */
-    private function translate(string $text): string
+    private function translate(string $key, string $text): string
     {
         $container = Container::getInstance();
         $translator = $container->bound('translator') ? $container->make('translator') : null;
-        $line = $translator instanceof Translator ? $translator->get($text) : $text;
 
-        return is_string($line) ? $line : $text;
+        if (! $translator instanceof Translator) {
+            return $text;
+        }
+
+        $line = $translator->get($text);
+
+        if (is_string($line) && $line !== $text) {
+            return $line;
+        }
+
+        $key = 'api-response::messages.'.$key;
+        $line = $translator->get($key);
+
+        return is_string($line) && $line !== $key ? $line : $text;
     }
 }
