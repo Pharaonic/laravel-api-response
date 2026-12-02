@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here.
 
+## 10.2.1 - Unreleased
+
+### Fixed
+
+- Under Octane, log records carry the request ID of the request that writes them: the log processor reads the request of the current application instance instead of the container it was created with, which kept pointing at the first request a worker served.
+- The AI Ready docs say what Laravel Boost installs on Laravel 10: Boost 1 runs on Laravel 10.49+ with PHP 8.1+ and installs the guideline; the `api-response-development` skill needs Boost 2, which starts at Laravel 11, so it is not used on this line.
+
+### Added
+
+- An upgrade guide in the documentation, covering 10.x releases, 9.x to 10.x and earlier lines.
+
+### Changed
+
+- `ramsey/uuid` ^4.7 is required directly: `AssignRequestId` generates its IDs with `Str::uuid()`, which needs it, and `illuminate/support` 10 only suggests it. Laravel 10 requires it, so applications already have it.
+- The internal `Support` classes are renamed after what they do: `ProfileResolver`, `PaginationFormatter`, `RequestIdExtractor` and `RequestIdLogProcessor`. They are `@internal` and were never public API.
+- CI runs the staged quality gate: validation, style, analysis, tests (with the optional integrations in the same fail-fast matrix), security audit and archive check, then one required `Quality gate` status. Third-party actions are pinned by commit.
+- Every test file declares strict types, and a test covers the package under a cached configuration.
+
+### Compatibility
+
+- Laravel 10 on PHP 8.1, 8.2 and 8.3.
+
 ## 10.2.0 - 2026-11-26
 
 ### Added
@@ -93,6 +115,18 @@ A redesign around a smaller API. It breaks 6.0 code on purpose: 6.0.0 had been o
 - The `api-response` translations are removed. The package's own messages go through the application's JSON translations (`__('Server Error.')`).
 - `AssignRequestId` always generates a UUID; `request_id.generator`, `request_id.max_length` (now fixed at 128) and `request_id.include_in_body` (now `requestIdInBody()` per profile) are removed.
 - `withSEO()` without pharaonic/laravel-seo always throws; `seo.missing_driver` is removed.
+
+### Removed
+
+These removals broke 6.0 code inside the 6.x line. The maintainer accepted the break on 2026-12-02 because 6.0.0 had been available for about a day; the documentation's upgrade guide gives the replacement for each.
+
+- `Response::created()`, `accepted()`, `noContent()`, `unauthorized()`, `forbidden()`, `notFound()`, `validationError()`, `macro()` and `flushMacros()`.
+- `Response::data()`, `code()`, `header()`, `withHeaders()`, `withoutRequestId()`, `withoutPagination()`, `when()`, `unless()` and `transform()`.
+- `Contracts\ExceptionMapper`, `Contracts\PaginationAdapter`, `Profiles\Profile` (now `Profile`) and the `UseResponseProfile` middleware.
+- `Profile::body()`, `pagination()`, `notification()`, `headers()`, `includesRequestId()` and `paginates()`.
+- The `code` envelope field and the built-in error codes.
+- The `api-response` translations (restored in 6.2.0 and 7.0.0).
+- The configuration keys `json_options`, `envelope.fields`, `pagination.enabled`, `pagination.adapters`, `notifications`, `seo.missing_driver`, `request_id.generator`, `request_id.max_length`, `request_id.include_in_body`, `exceptions.mappers` and `content_negotiation`.
 
 ### Compatibility
 
