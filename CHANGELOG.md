@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here.
 
+## 7.0.2 - Unreleased
+
+### Added
+
+- An upgrade guide in the documentation, covering 6.x to 7.x and 6.0.
+
+### Changed
+
+- `ramsey/uuid` ^3.7 or ^4.0 is required directly: `AssignRequestId` generates its IDs with `Str::uuid()`, which needs it, and `illuminate/support` 7 only suggests it. Laravel 7 applications already have it.
+- The internal `Support` classes are renamed after what they do: `ProfileResolver`, `PaginationFormatter`, `RequestIdExtractor` and `RequestIdLogProcessor`. They are `@internal` and were never public API.
+- CI runs the staged quality gate: validation, style, analysis, tests (with the optional integrations in the same fail-fast matrix), security audit and archive check, then one required `Quality gate` status. Third-party actions are pinned by commit.
+- Every test file declares strict types, and a test covers the package under a cached configuration.
+
+### Compatibility
+
+- Laravel 7.30+ on PHP 8.0.
+
 ## 7.0.1 - 2026-11-26
 
 ### Fixed
@@ -43,6 +60,18 @@ A redesign around a smaller API. It breaks 6.0 code on purpose: 6.0.0 had been o
 - The `api-response` translations are removed. The package's own messages go through the application's JSON translations (`__('Server Error.')`).
 - `AssignRequestId` always generates a UUID; `request_id.generator`, `request_id.max_length` (now fixed at 128) and `request_id.include_in_body` (now `requestIdInBody()` per profile) are removed.
 - `withSEO()` without pharaonic/laravel-seo always throws; `seo.missing_driver` is removed.
+
+### Removed
+
+These removals broke 6.0 code inside the 6.x line. The maintainer accepted the break on 2026-12-02 because 6.0.0 had been available for about a day; the documentation's upgrade guide gives the replacement for each.
+
+- `Response::created()`, `accepted()`, `noContent()`, `unauthorized()`, `forbidden()`, `notFound()`, `validationError()`, `macro()` and `flushMacros()`.
+- `Response::data()`, `code()`, `header()`, `withHeaders()`, `withoutRequestId()`, `withoutPagination()`, `when()`, `unless()` and `transform()`.
+- `Contracts\ExceptionMapper`, `Contracts\PaginationAdapter`, `Profiles\Profile` (now `Profile`) and the `UseResponseProfile` middleware.
+- `Profile::body()`, `pagination()`, `notification()`, `headers()`, `includesRequestId()` and `paginates()`.
+- The `code` envelope field and the built-in error codes.
+- The `api-response` translations (restored in 6.2.0 and 7.0.0).
+- The configuration keys `json_options`, `envelope.fields`, `pagination.enabled`, `pagination.adapters`, `notifications`, `seo.missing_driver`, `request_id.generator`, `request_id.max_length`, `request_id.include_in_body`, `exceptions.mappers` and `content_negotiation`.
 
 ### Compatibility
 
