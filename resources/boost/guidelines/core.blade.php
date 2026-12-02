@@ -1,6 +1,6 @@
 ## Laravel API Response (pharaonic/laravel-api-response)
 
-One JSON envelope for Laravel API responses: `Response::success()` and `Response::error()` resolve data, API resources and every paginator, with profiles, metadata, notifications, request IDs, optional SEO tags and an opt-in exception renderer. Use the `api-response-development` skill for the full API.
+One JSON envelope for Laravel API responses: `Response::success()` and `Response::error()` resolve data, API resources and every paginator, with profiles, metadata, notifications, request IDs, optional SEO tags and an opt-in exception renderer. With Boost 2 (Laravel 11 and later), the `api-response-development` skill covers the full API.
 
 ### Conventions
 
