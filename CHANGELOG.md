@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented here.
 
+## 6.2.0 - Unreleased
+
+### Added
+
+- English and Arabic package translations under the `api-response` namespace, published with the `pharaonic`, `laravel-api-response`, `pharaonic-translations` and `api-response-translations` tags to `resources/lang/vendor/api-response`.
+- An upgrade guide in the documentation, covering 6.0 to 6.1 and 6.1 to 6.2.
+
+### Changed
+
+- `ramsey/uuid` ^3.7 is required directly: `AssignRequestId` generates its IDs with `Str::uuid()`, which needs it, and `illuminate/support` 6 only suggests it. Laravel 6 applications already have it.
+- The internal `Support` classes are renamed after what they do: `ProfileResolver`, `PaginationFormatter`, `RequestIdExtractor` and `RequestIdLogProcessor`. They are `@internal` and were never public API.
+- CI runs the staged quality gate: validation, style, analysis, tests (with the optional integrations in the same fail-fast matrix), security audit and archive check, then one required `Quality gate` status. Third-party actions are pinned by commit.
+
+### Behavior Changes from 6.1.x
+
+- The exception renderer's messages fall back to the package translations when the application's JSON translations do not cover them, so an `ar` application without its own lines now sends Arabic ("خطأ في الخادم." instead of "Server Error."). JSON translations still win, and English is unchanged.
+
+### Compatibility
+
+- Laravel 6 on PHP 8.0.
+
 ## 6.1.1 - 2026-11-26
 
 ### Fixed
@@ -26,6 +47,18 @@ A redesign around a smaller API. It breaks 6.0 code on purpose: 6.0.0 had been o
 - The `api-response` translations are removed. The package's own messages go through the application's JSON translations (`__('Server Error.')`).
 - `AssignRequestId` always generates a UUID; `request_id.generator`, `request_id.max_length` (now fixed at 128) and `request_id.include_in_body` (now `requestIdInBody()` per profile) are removed.
 - `withSEO()` without pharaonic/laravel-seo always throws; `seo.missing_driver` is removed.
+
+### Removed
+
+These removals broke 6.0 code inside the 6.x line. The maintainer accepted the break on 2026-12-02 because 6.0.0 had been available for about a day; the documentation's upgrade guide gives the replacement for each.
+
+- `Response::created()`, `accepted()`, `noContent()`, `unauthorized()`, `forbidden()`, `notFound()`, `validationError()`, `macro()` and `flushMacros()`.
+- `Response::data()`, `code()`, `header()`, `withHeaders()`, `withoutRequestId()`, `withoutPagination()`, `when()`, `unless()` and `transform()`.
+- `Contracts\ExceptionMapper`, `Contracts\PaginationAdapter`, `Profiles\Profile` (now `Profile`) and the `UseResponseProfile` middleware.
+- `Profile::body()`, `pagination()`, `notification()`, `headers()`, `includesRequestId()` and `paginates()`.
+- The `code` envelope field and the built-in error codes.
+- The `api-response` translations (restored in 6.2.0).
+- The configuration keys `json_options`, `envelope.fields`, `pagination.enabled`, `pagination.adapters`, `notifications`, `seo.missing_driver`, `request_id.generator`, `request_id.max_length`, `request_id.include_in_body`, `exceptions.mappers` and `content_negotiation`.
 
 ### Compatibility
 
