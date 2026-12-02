@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Support\Facades\Log;
 use Monolog\Handler\TestHandler;
 use Pharaonic\Laravel\ApiResponse\Http\Middleware\AssignRequestId;
 use Pharaonic\Laravel\ApiResponse\Response;
-use Pharaonic\Laravel\ApiResponse\Support\RequestId;
+use Pharaonic\Laravel\ApiResponse\Support\RequestIdLogProcessor;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 beforeEach(function () {
@@ -103,7 +105,7 @@ test('log records carry the id of their own request', function () {
     $this->assertSame($first, $records[0]['extra']['request_id']);
     $this->assertSame($second, $records[1]['extra']['request_id']);
 
-    $processors = array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestId);
+    $processors = array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestIdLogProcessor);
     $this->assertCount(1, $processors);
 });
 
@@ -114,5 +116,5 @@ test('logging can be turned off', function () {
 
     $this->get('api/plain');
 
-    $this->assertSame([], array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestId));
+    $this->assertSame([], array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestIdLogProcessor));
 });
