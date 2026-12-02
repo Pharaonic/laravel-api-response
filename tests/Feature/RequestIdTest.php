@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Container\Container;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Monolog\Handler\TestHandler;
 use Pharaonic\Laravel\ApiResponse\Http\Middleware\AssignRequestId;
 use Pharaonic\Laravel\ApiResponse\Response;
+use Pharaonic\Laravel\ApiResponse\Support\RequestIdExtractor;
 use Pharaonic\Laravel\ApiResponse\Support\RequestIdLogProcessor;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -117,4 +120,33 @@ test('logging can be turned off', function () {
     $this->get('api/plain');
 
     $this->assertSame([], array_filter($monolog->getProcessors(), fn ($processor) => $processor instanceof RequestIdLogProcessor));
+});
+
+test('the log processor reads the request of the current application instance', function () {
+    // Octane runs each request in a clone of the application and makes it the
+    // container instance; the processor pushed during an earlier request must
+    // read the request of the current clone, not the one it was created with.
+    $monolog = Log::driver()->getLogger();
+    $this->assertInstanceOf(\Monolog\Logger::class, $monolog);
+    $handler = new TestHandler;
+    $monolog->pushHandler($handler);
+
+    $first = Request::create('/api/one');
+    $first->attributes->set(RequestIdExtractor::ATTRIBUTE, 'first-id');
+    $this->app->instance('request', $first);
+    RequestIdLogProcessor::register($this->app);
+
+    $sandbox = clone $this->app;
+    $second = Request::create('/api/two');
+    $second->attributes->set(RequestIdExtractor::ATTRIBUTE, 'second-id');
+    $sandbox->instance('request', $second);
+    Container::setInstance($sandbox);
+
+    try {
+        Log::info('inside the second request');
+    } finally {
+        Container::setInstance($this->app);
+    }
+
+    expect($handler->getRecords()[0]['extra']['request_id'])->toBe('second-id');
 });

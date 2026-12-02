@@ -4,22 +4,20 @@ declare(strict_types=1);
 
 namespace Pharaonic\Laravel\ApiResponse\Support;
 
+use Illuminate\Container\Container as ContainerInstance;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 
 /**
  * A Monolog processor that adds the request ID to extra.request_id. It reads
- * the current request when a record is written, so a long-running worker
- * never logs the ID of an earlier request.
+ * the current request of the current container instance when a record is
+ * written, so a long-running worker, or Octane's per-request application
+ * clone, never logs the ID of an earlier request.
  *
  * @internal
  */
 final class RequestIdLogProcessor
 {
-    public function __construct(private Container $container)
-    {
-    }
-
     /**
      * Add the processor to the default log channel, once per Monolog instance.
      */
@@ -45,7 +43,7 @@ final class RequestIdLogProcessor
             }
         }
 
-        $monolog->pushProcessor(new self($container));
+        $monolog->pushProcessor(new self);
     }
 
     /**
@@ -53,7 +51,8 @@ final class RequestIdLogProcessor
      */
     public function __invoke(mixed $record): mixed
     {
-        $request = $this->container->bound('request') ? $this->container->make('request') : null;
+        $container = ContainerInstance::getInstance();
+        $request = $container->bound('request') ? $container->make('request') : null;
         $id = $request instanceof Request ? RequestIdExtractor::extract($request) : null;
 
         if ($id === null) {
