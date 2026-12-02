@@ -33,5 +33,5 @@ Only the responses you build with `Response` are shaped. `response()->json()`, v
 :::
 
 :::warning A redesign in 6.1
-6.1 replaces the 6.0 API: the `Response` class, status helpers, error codes, the old profile hooks, adapters, mappers, macros, content negotiation and the package translations are gone. Read the changelog before upgrading from 6.0.
+6.1 replaces the 6.0 API: the `Response` class, status helpers, error codes, the old profile hooks, adapters, mappers, macros, content negotiation and the 6.0 package translations are gone. Follow the [Upgrade Guide](#upgrade-guide) before upgrading from 6.x.
 :::

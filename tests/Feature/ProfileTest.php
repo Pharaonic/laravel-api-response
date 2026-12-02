@@ -1,8 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Http\Request;
 use Pharaonic\Laravel\ApiResponse\Response;
-use Pharaonic\Laravel\ApiResponse\Support\RequestId;
+use Pharaonic\Laravel\ApiResponse\Support\RequestIdExtractor;
 use Pharaonic\Laravel\ApiResponse\Tests\Fixtures\ConfiguredProfile;
 use Pharaonic\Laravel\ApiResponse\Tests\Fixtures\FakeSeo;
 use Pharaonic\Laravel\ApiResponse\Tests\Fixtures\MobileProfile;
@@ -35,7 +37,7 @@ test('the default profile is configurable', function () {
 
 test('a profile decides whether the body carries the request id', function () {
     $request = Request::create('/api/posts');
-    $request->attributes->set(RequestId::ATTRIBUTE, 'abc');
+    $request->attributes->set(RequestIdExtractor::ATTRIBUTE, 'abc');
 
     $this->assertSame('abc', $this->body(Response::success()->toResponse($request))['request_id']);
     $this->assertArrayNotHasKey('request_id', $this->body(Response::success()->profile('mobile')->toResponse($request)));
