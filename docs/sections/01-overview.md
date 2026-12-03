@@ -35,11 +35,11 @@ Add metadata to one response, or share it from a middleware with every response 
 Send the page's tags from pharaonic/laravel-seo with one call, never by default.
 
 ### AI Ready {icon="bot"}
-Laravel Boost guideline and skill included, so php artisan boost:install teaches your coding agent the package.
+Laravel Boost guideline and skill included, so on Laravel 11.45.3+ php artisan boost:install teaches your coding agent the package.
 :::
 
 :::success AI Ready
-API Response ships Laravel Boost resources: a guideline loaded in every session and an `api-response-development` skill loaded when your agent works on API responses. Run `php artisan boost:install` and Claude Code, Cursor, Codex, Copilot or Gemini CLI build responses, errors and paginated lists the way the package expects. See [AI Ready](#ai-ready).
+API Response ships Laravel Boost resources: a guideline loaded in every session and an `api-response-development` skill loaded when your agent works on API responses. On Laravel 11.45.3+, run `php artisan boost:install` and Claude Code, Cursor, Codex, Copilot or Gemini CLI build responses, errors and paginated lists the way the package expects. See [AI Ready](#ai-ready).
 :::
 
 :::info Nothing is rewritten behind your back
@@ -47,5 +47,5 @@ Only the responses you build with `Response` are shaped. `response()->json()`, v
 :::
 
 :::warning A redesign in 6.1
-6.1 replaces the 6.0 API: the `Response` class, status helpers, error codes, the old profile hooks, adapters, mappers, macros, content negotiation and the package translations are gone. Read the changelog before upgrading from 6.0.
+6.1 replaces the 6.0 API: the `Response` class, status helpers, the built-in error codes, the old profile hooks, adapters, mappers, macros, content negotiation and the 6.0 package translations are gone. Follow the [Upgrade Guide](#upgrade-guide) before upgrading from 6.x.
 :::
