@@ -12,6 +12,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- `laravel/boost` is suggested, and the CI integrations run installs it and checks that Boost discovers the package's guideline and skill in an application that selects it.
 - An upgrade guide in the documentation, covering 11.x releases, 10.x to 11.x and earlier lines.
 
 ### Changed

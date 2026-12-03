@@ -44,7 +44,7 @@ Configuration keys (`pharaonic.api-response.*`), the publish tags, and the trans
 - Building reads the builder's state and never changes it, so a builder can be built twice.
 - The request ID is always `Str::uuid()`: `Str::orderedUuid()` needs `moontoast/math` with ramsey/uuid 3 (Laravel 6–7). `ramsey/uuid` is required directly with the release range of each line's Laravel (`^4.7` on 11.x, where Laravel 11 itself requires it), because `illuminate/support` only suggests it.
 - Developer-misuse exception messages (`InvalidArgumentException`, `LogicException`) stay English.
-- `pharaonic/laravel-seo` is in `suggest` only; the CI `integrations` job installs it and runs the tests.
+- `pharaonic/laravel-seo` and `laravel/boost` are in `suggest` only; the CI `integrations` run (highest dependencies) installs them and runs the tests. `tests/Feature/BoostDiscoveryTest.php` builds an application fixture that requires the package, selects it as Boost does, and asserts that Boost discovers the guideline and, on Boost 2, the skill; it skips where Boost is not installed (decided 2026-12-03).
 
 ## Branch notes
 
