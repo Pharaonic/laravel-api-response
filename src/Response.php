@@ -17,9 +17,9 @@ use Illuminate\Http\Response as IlluminateResponse;
 use InvalidArgumentException;
 use JsonSerializable;
 use LogicException;
-use Pharaonic\Laravel\ApiResponse\Support\Pagination;
-use Pharaonic\Laravel\ApiResponse\Support\Profiles;
-use Pharaonic\Laravel\ApiResponse\Support\RequestId;
+use Pharaonic\Laravel\ApiResponse\Support\PaginationFormatter;
+use Pharaonic\Laravel\ApiResponse\Support\ProfileResolver;
+use Pharaonic\Laravel\ApiResponse\Support\RequestIdExtractor;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
@@ -263,7 +263,7 @@ final class Response implements Responsable
             throw new LogicException('The container has no configuration repository.');
         }
 
-        $profile = Profiles::resolve($container, $config, $this->profile);
+        $profile = ProfileResolver::resolve($container, $config, $this->profile);
         $fields = $profile['fields'];
         $body = [$fields['success'] => ! $this->error, $fields['message'] => $this->message];
         $shared = $request->attributes->get(self::SHARED_META);
@@ -287,7 +287,7 @@ final class Response implements Responsable
             $body[$fields['seo']] = $this->seoTags();
         }
 
-        $requestId = RequestId::of($request);
+        $requestId = RequestIdExtractor::extract($request);
 
         if ($requestId !== null && ($this->requestId || $profile['request_id_in_body'])) {
             $body[$fields['request_id']] = $requestId;
@@ -327,13 +327,13 @@ final class Response implements Responsable
 
         if (is_object($paginator)) {
             $sensitive = $config->get('pharaonic.api-response.pagination.sensitive_query', []);
-            $pagination = new Pagination(
+            $pagination = new PaginationFormatter(
                 $request->query->all(),
                 $this->queryString ?? (bool) $config->get('pharaonic.api-response.pagination.query_string', true),
                 is_array($sensitive) ? array_values(array_filter($sensitive, 'is_string')) : []
             );
 
-            if ($page = $pagination->resolve($paginator)) {
+            if ($page = $pagination->format($paginator)) {
                 $data = $this->data instanceof JsonResource ? $data : $page['items'];
                 $meta['pagination'] = $page['meta'];
             }

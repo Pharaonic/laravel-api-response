@@ -8,40 +8,22 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 
 /**
- * The request ID lives in a request attribute, so it never outlives its
- * request. As a Monolog processor this class adds it to extra.request_id,
- * reading the current request when a record is written, so a long-running
- * worker never logs the ID of an earlier request.
+ * A Monolog processor that adds the request ID to extra.request_id. It reads
+ * the current request when a record is written, so a long-running worker
+ * never logs the ID of an earlier request.
  *
  * @internal
  */
-final class RequestId
+final class RequestIdLogProcessor
 {
-    public const ATTRIBUTE = 'pharaonic.api-response.request_id';
-
     public function __construct(private Container $container)
     {
-    }
-
-    public static function of(Request $request): ?string
-    {
-        $id = $request->attributes->get(self::ATTRIBUTE);
-
-        return is_string($id) ? $id : null;
-    }
-
-    /**
-     * An incoming ID is accepted only as 1 to 128 letters, digits, '.', '_', ':' or '-'.
-     */
-    public static function valid(string $id): bool
-    {
-        return (bool) preg_match('/^[A-Za-z0-9._:\-]{1,128}$/', $id);
     }
 
     /**
      * Add the processor to the default log channel, once per Monolog instance.
      */
-    public static function log(Container $container): void
+    public static function register(Container $container): void
     {
         if (! $container->bound('log')) {
             return;
@@ -72,7 +54,7 @@ final class RequestId
     public function __invoke(mixed $record): mixed
     {
         $request = $this->container->bound('request') ? $this->container->make('request') : null;
-        $id = $request instanceof Request ? self::of($request) : null;
+        $id = $request instanceof Request ? RequestIdExtractor::extract($request) : null;
 
         if ($id === null) {
             return $record;
