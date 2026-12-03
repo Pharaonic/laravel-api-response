@@ -36,5 +36,5 @@ All classes are in the `Pharaonic\Laravel\ApiResponse` namespace. Classes under 
 
 | Exception | When |
 | --- | --- |
-| `InvalidArgumentException` | A status outside the allowed range, `errors()` or `code()` on a success, `meta('pagination', ...)` or `shareMeta('pagination', ...)`, an unknown notification type or position, a notification action without exactly a `label` and `url`, a negative notification duration, an unknown profile, a profile class that does not extend `Profile`, or an invalid profile field. |
+| `InvalidArgumentException` | A status outside the allowed range, `errors()` or `code()` on a success or with a value under a profile that sends another field as `code`, `meta('pagination', ...)` or `shareMeta('pagination', ...)`, an unknown notification type or position, a notification action without exactly a `label` and `url`, a negative notification duration, an unknown profile, a profile class that does not extend `Profile`, or an invalid profile field. |
 | `LogicException` | `withSEO()` without pharaonic/laravel-seo. |

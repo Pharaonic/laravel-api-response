@@ -83,6 +83,42 @@ test('a profile can rename the code', function () {
     $this->assertSame('x', $body['error_code']);
 });
 
+test('a profile that sends another field as code keeps it, without an error code', function () {
+    $this->app['config']->set('testing.profile_fields', ['errors' => 'code']);
+
+    $error = $this->body($this->build(Response::error('Nope.')->errors(['email' => ['Taken.']])->profile('configured')));
+    $success = $this->body($this->build(Response::success(['id' => 1])->profile('configured')));
+
+    $this->assertSame(['success' => false, 'message' => 'Nope.', 'code' => ['email' => ['Taken.']], 'meta' => null], $error);
+    $this->assertSame(['success' => true, 'message' => null, 'data' => ['id' => 1], 'meta' => null], $success);
+});
+
+test('an error code needs its own name when the profile sends another field as code', function () {
+    $this->app['config']->set('testing.profile_fields', ['message' => 'code']);
+
+    $this->expectException(InvalidArgumentException::class);
+    $this->expectExceptionMessage('sends another field as [code]');
+
+    $this->build(Response::error('Nope.')->code('auth.expired')->profile('configured'));
+});
+
+test('a profile can send another field as code and rename the code', function () {
+    $this->app['config']->set('testing.profile_fields', ['message' => 'code', 'code' => 'error_code']);
+
+    $body = $this->body($this->build(Response::error('Nope.')->code('auth.expired')->profile('configured')));
+
+    $this->assertSame(['success' => false, 'code' => 'Nope.', 'error_code' => 'auth.expired', 'errors' => null, 'meta' => null], $body);
+});
+
+test('a profile cannot send the code under the name of another field', function () {
+    $this->app['config']->set('testing.profile_fields', ['code' => 'message']);
+
+    $this->expectException(InvalidArgumentException::class);
+    $this->expectExceptionMessage('two fields under the same name');
+
+    $this->build(Response::error('Nope.')->profile('configured'));
+});
+
 test('a profile cannot rename an unknown field', function () {
     $this->app['config']->set('testing.profile_fields', ['status' => 'status']);
 
