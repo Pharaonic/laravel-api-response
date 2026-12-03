@@ -18,7 +18,7 @@ Per-line differences beyond constraints:
 - Laravel Boost resources ship from 10.x (`resources/boost`), as `LARAVEL.md` requires; the lines below have none. On 10.x only Boost 1 runs (Laravel 10.49+, PHP 8.1+), which installs the guideline; the skill is installed by Boost 2 from Laravel 11, and the 10.x docs say so.
 - From 10.x, `meta.pagination` is grouped: `type`, `pages`, `items` or `cursors`, `links` (decided 2026-11-26). 6.x–9.x keep the flat shape.
 - From 10.1, `notify()` also takes `title`, `code`, `action`, `duration` and `position` (decided 2026-11-26). 6.x–9.x keep `{type, message}`.
-- From 10.2, an error always sends `code` after `message`, `null` until `code()` sets it, and the exception renderer sets none (decided 2026-11-26). 6.x–9.x send no `code`.
+- From 10.2, an error always sends `code` after `message`, `null` until `code()` sets it, and the exception renderer sets none (decided 2026-11-26). 6.x–9.x send no `code`. A profile that sends another field as `code` and does not rename `code` keeps that field and sends no error code, so profiles written before the field existed keep working (decided 2026-12-03); `code()` with a value then throws.
 
 - Cursor paginators exist from Laravel 8.41. `Support\PaginationFormatter` names their contract by string, so it does nothing below; the cursor test skips there.
 - The exception renderer is registered differently per line, and the docs of each line show its own way: `render()` of the application handler on 6.x–7.x, `$this->renderable()` on 8.x–10.x, `withExceptions()` in `bootstrap/app.php` from 11.x. From 8.x Laravel passes callbacks the prepared exception (`ModelNotFoundException` and `AuthorizationException` become HTTP exceptions), so the renderer handles both forms.
@@ -44,7 +44,7 @@ Configuration keys (`pharaonic.api-response.*`), the publish tags, and the trans
 - Building reads the builder's state and never changes it, so a builder can be built twice.
 - The request ID is always `Str::uuid()`: `Str::orderedUuid()` needs `moontoast/math` with ramsey/uuid 3 (Laravel 6–7). `ramsey/uuid` is required directly with the release range of each line's Laravel (`^4.7` on 10.x, where Laravel 10 itself requires it), because `illuminate/support` only suggests it.
 - Developer-misuse exception messages (`InvalidArgumentException`, `LogicException`) stay English.
-- `pharaonic/laravel-seo` is in `suggest` only; the CI `integrations` job installs it and runs the tests.
+- `pharaonic/laravel-seo` and `laravel/boost` are in `suggest` only; the CI `integrations` run (highest dependencies) installs them and runs the tests. `tests/Feature/BoostDiscoveryTest.php` builds an application fixture that requires the package, selects it as Boost does, and asserts that Boost discovers the guideline and, on Boost 2, the skill; it skips where Boost is not installed (decided 2026-12-03). On 10.x the integrations run gets Boost 1, so the skill test skips there.
 
 ## Branch notes
 

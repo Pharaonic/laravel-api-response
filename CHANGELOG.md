@@ -6,11 +6,13 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- A profile that sends another field as `code`, such as `'message' => 'code'`, builds responses again: it keeps that field and its errors carry no error code, as before 10.2.0, which refused it with "sends two fields under the same name". Calling `code()` with a value under such a profile throws an `InvalidArgumentException` that says to rename the `code` field.
 - Under Octane, log records carry the request ID of the request that writes them: the log processor reads the request of the current application instance instead of the container it was created with, which kept pointing at the first request a worker served.
 - The AI Ready docs say what Laravel Boost installs on Laravel 10: Boost 1 runs on Laravel 10.49+ with PHP 8.1+ and installs the guideline; the `api-response-development` skill needs Boost 2, which starts at Laravel 11, so it is not used on this line.
 
 ### Added
 
+- `laravel/boost` is suggested, and the CI integrations run installs it (Boost 1 on Laravel 10) and checks that Boost discovers the package's guideline in an application that selects it.
 - An upgrade guide in the documentation, covering 10.x releases, 9.x to 10.x and earlier lines.
 
 ### Changed
