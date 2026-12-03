@@ -14,7 +14,7 @@ use Pharaonic\Laravel\ApiResponse\Profile;
  *
  * @internal
  */
-final class Profiles
+final class ProfileResolver
 {
     public const FIELDS = ['success', 'message', 'code', 'data', 'errors', 'meta', 'notifications', 'seo', 'request_id'];
 
