@@ -44,6 +44,7 @@
     "phpunit/phpunit": "^9.6.33"
   },
   "suggest": {
+    "laravel/boost": "Adds the package's guideline to your coding agent with php artisan boost:install (Laravel 10.49 or later).",
     "pharaonic/laravel-seo": "Adds the page's SEO tags to a response that calls withSEO() (10.1 or later)."
   },
   "autoload": {
