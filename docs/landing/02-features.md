@@ -31,5 +31,5 @@ items:
     text: "`meta()` on one response, or `Response::shareMeta()` in a middleware for every response of the request."
   - icon: bot
     title: AI Ready
-    text: "Ships a Laravel Boost guideline and an `api-response-development` skill, so `php artisan boost:install` teaches Claude Code, Cursor, Codex or Copilot the whole API."
+    text: "Ships a Laravel Boost guideline and an `api-response-development` skill, so on Laravel 12.41.1+ `php artisan boost:install` teaches Claude Code, Cursor, Codex or Copilot the whole API."
 ---
