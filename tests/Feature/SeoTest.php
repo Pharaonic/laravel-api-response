@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Pharaonic\Laravel\ApiResponse\Response;
 use Pharaonic\Laravel\ApiResponse\Tests\Fixtures\FakeSeo;
 

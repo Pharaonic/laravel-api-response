@@ -33,7 +33,8 @@
     "illuminate/contracts": "^11.0",
     "illuminate/http": "^11.0",
     "illuminate/pagination": "^11.0",
-    "illuminate/support": "^11.0"
+    "illuminate/support": "^11.0",
+    "ramsey/uuid": "^4.7"
   },
   "require-dev": {
     "laravel/pint": "^1.20",
@@ -43,6 +44,7 @@
     "phpunit/phpunit": "^11.5.50"
   },
   "suggest": {
+    "laravel/boost": "Adds the package's guideline and skill to your coding agent with php artisan boost:install (Laravel 11.45.3 or later).",
     "pharaonic/laravel-seo": "Adds the page's SEO tags to a response that calls withSEO() (11.1 or later)."
   },
   "autoload": {
