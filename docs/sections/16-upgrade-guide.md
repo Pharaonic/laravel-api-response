@@ -5,6 +5,7 @@
 No code changes are needed.
 
 - `pharaonic/laravel-api-response` now requires `ramsey/uuid` ^4.7 directly, for the IDs of `AssignRequestId`. Laravel 10 already requires it, so nothing changes in your `composer.lock`.
+- A profile that already sends another field as `code` works again: it keeps that field, and its errors send no error code. 10.2.0 refused to build its responses.
 - Under Octane, log records now carry the request ID of the request that writes them. Before, the processor kept reading the request of the first request a worker served.
 
 ### Upgrading to 10.2 from 10.1
@@ -22,7 +23,7 @@ Every error now sends `code` after `message`, `null` until you call `code()`:
 ```
 
 - A client that checks the exact keys of an error must accept `code`.
-- `code` is now a field a [profile](#profiles) can rename. A profile whose `fields()` already sends another field under the name `code`, such as `'message' => 'code'`, now fails with "sends two fields under the same name". Send that field under another name, or rename the new field too, for example `'code' => 'error_code'`.
+- `code` is a field a [profile](#profiles) can rename. A profile that already sends another field as `code`, such as `'message' => 'code'`, keeps that field and sends no error code; from 10.2.1 it no longer fails with "sends two fields under the same name". To use `code()` with such a profile, rename the new field, for example `'code' => 'error_code'`.
 
 ### Upgrading to 10.1 from 10.0
 

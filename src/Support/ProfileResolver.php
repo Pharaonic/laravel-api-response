@@ -39,8 +39,9 @@ final class ProfileResolver
         /** @var Profile $profile */
         $profile = $container->make($class);
         $fields = array_combine(self::FIELDS, self::FIELDS);
+        $renamed = $profile->fields();
 
-        foreach ($profile->fields() as $field => $label) {
+        foreach ($renamed as $field => $label) {
             if (! isset($fields[$field])) {
                 throw new InvalidArgumentException("The response profile [{$name}] renames an unknown field [{$field}].");
             }
@@ -50,6 +51,12 @@ final class ProfileResolver
             }
 
             $fields[$field] = $label;
+        }
+
+        // A profile written before code joined the envelope may send another field as "code".
+        // That field keeps the name, and the profile's errors carry no code.
+        if (! isset($renamed['code']) && in_array('code', array_diff_key($fields, ['code' => true]), true)) {
+            unset($fields['code']);
         }
 
         if (count(array_unique($fields)) !== count($fields)) {

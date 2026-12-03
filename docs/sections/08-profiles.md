@@ -60,5 +60,6 @@ Profiles are built by the container for each response, so a constructor may type
 
 - Fields you can rename: `success`, `message`, `code`, `data`, `errors`, `meta`, `notifications`, `seo`, `request_id`.
 - An unknown profile name, a class that does not extend `Profile`, an unknown field, an empty name, or two fields under the same name throw an `InvalidArgumentException` when the response is built.
+- A profile that sends another field as `code`, such as `'errors' => 'code'`, and does not rename `code` itself keeps that field, and its errors carry no error code. To send one with `code()`, rename `code` too, for example `'code' => 'error_code'`; until then `code()` with a value throws an `InvalidArgumentException`.
 - A profile never adds SEO tags; only [`withSEO()`](#seo) does.
 - `withRequestId()` adds the request ID to one response even when its profile leaves it out.
