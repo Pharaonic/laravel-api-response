@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here.
 
+## 13.2.1 - Unreleased
+
+### Fixed
+
+- A profile that sends another field as `code`, such as `'message' => 'code'`, builds responses again: it keeps that field and its errors carry no error code, as before 13.2.0, which refused it with "sends two fields under the same name". Calling `code()` with a value under such a profile throws an `InvalidArgumentException` that says to rename the `code` field.
+- Under Octane, log records carry the request ID of the request that writes them: the log processor reads the request of the current application instance instead of the container it was created with, which kept pointing at the first request a worker served.
+- The AI Ready docs say that `pharaonic/laravel-api-response` must be chosen when `boost:install` lists third-party packages, and that Boost 2 runs on every Laravel 13 release.
+
+### Added
+
+- `laravel/boost` is suggested, and the CI integrations run installs it and checks that Boost discovers the package's guideline and skill in an application that selects it.
+- An upgrade guide in the documentation, covering 13.x releases, 12.x to 13.x and earlier lines.
+
+### Changed
+
+- `ramsey/uuid` ^4.7 is required directly: `AssignRequestId` generates its IDs with `Str::uuid()`, which needs it, and `illuminate/support` 13 only suggests it. Laravel 13 requires it, so applications already have it.
+- The internal `Support` classes are renamed after what they do: `ProfileResolver`, `PaginationFormatter`, `RequestIdExtractor` and `RequestIdLogProcessor`. They are `@internal` and were never public API.
+- CI runs the staged quality gate: validation, style, analysis, tests (with the optional integrations in the same fail-fast matrix), security audit and archive check, then one required `Quality gate` status. Third-party actions are pinned by commit.
+- Every test file declares strict types, and a test covers the package under a cached configuration.
+
+### Compatibility
+
+- Laravel 13 on PHP 8.3, 8.4 and 8.5.
+
 ## 13.2.0 - 2026-11-26
 
 ### Added
@@ -121,6 +145,18 @@ A redesign around a smaller API. It breaks 6.0 code on purpose: 6.0.0 had been o
 - The `api-response` translations are removed. The package's own messages go through the application's JSON translations (`__('Server Error.')`).
 - `AssignRequestId` always generates a UUID; `request_id.generator`, `request_id.max_length` (now fixed at 128) and `request_id.include_in_body` (now `requestIdInBody()` per profile) are removed.
 - `withSEO()` without pharaonic/laravel-seo always throws; `seo.missing_driver` is removed.
+
+### Removed
+
+These removals broke 6.0 code inside the 6.x line. The maintainer accepted the break on 2026-12-02 because 6.0.0 had been available for about a day; the documentation's upgrade guide gives the replacement for each.
+
+- `Response::created()`, `accepted()`, `noContent()`, `unauthorized()`, `forbidden()`, `notFound()`, `validationError()`, `macro()` and `flushMacros()`.
+- `Response::data()`, `code()`, `header()`, `withHeaders()`, `withoutRequestId()`, `withoutPagination()`, `when()`, `unless()` and `transform()`.
+- `Contracts\ExceptionMapper`, `Contracts\PaginationAdapter`, `Profiles\Profile` (now `Profile`) and the `UseResponseProfile` middleware.
+- `Profile::body()`, `pagination()`, `notification()`, `headers()`, `includesRequestId()` and `paginates()`.
+- The `code` envelope field and the built-in error codes.
+- The `api-response` translations (restored in 6.2.0 and 7.0.0).
+- The configuration keys `json_options`, `envelope.fields`, `pagination.enabled`, `pagination.adapters`, `notifications`, `seo.missing_driver`, `request_id.generator`, `request_id.max_length`, `request_id.include_in_body`, `exceptions.mappers` and `content_negotiation`.
 
 ### Compatibility
 
