@@ -332,7 +332,12 @@ final class Response implements Responsable
         $meta = array_replace($shared, $this->meta);
 
         if ($this->error) {
-            $body[$fields['code']] = $this->code;
+            if (isset($fields['code'])) {
+                $body[$fields['code']] = $this->code;
+            } elseif ($this->code !== null) {
+                throw new InvalidArgumentException('The response profile sends another field as [code]; rename the code field in the profile to send an error code.');
+            }
+
             $body[$fields['errors']] = $this->errors;
         } else {
             [$data, $meta] = $this->resolve($request, $config, $shared);

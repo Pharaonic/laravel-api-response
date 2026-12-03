@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- A profile that sends another field as `code`, such as `'message' => 'code'`, builds responses again: it keeps that field and its errors carry no error code, as before 11.2.0, which refused it with "sends two fields under the same name". Calling `code()` with a value under such a profile throws an `InvalidArgumentException` that says to rename the `code` field.
 - Under Octane, log records carry the request ID of the request that writes them: the log processor reads the request of the current application instance instead of the container it was created with, which kept pointing at the first request a worker served.
 - The AI Ready docs say which Laravel 11 releases Laravel Boost runs on (11.45.3 and later) and that `pharaonic/laravel-api-response` must be chosen when `boost:install` lists third-party packages.
 
